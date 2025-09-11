@@ -299,6 +299,68 @@ class NoUniqueMatch(Error):
 
     Derived from :exc:`~zhmcclient.Error`.
     """
+
+    def __init__(self, filter_args, manager, resources):
+        """
+        Parameters:
+
+          filter_args (:term:`Mapping`):
+            The filter arguments that were used to find the resource that was
+            to be found. Keys are the resource property names, values are
+            the match values for that property.
+
+          manager (:class:`~zhmcclient.BaseManager`):
+            The manager of the resource, in whose scope the resource was
+            attempted to be found.
+
+            Must not be `None`.
+
+          resources (:term:`iterable` of :class:`~zhmcclient.BaseResource`):
+            The resources that did match the filter.
+
+            Must not be `None`.
+
+        ``args[0]`` will be set to an exception message that is automatically
+        constructed from the input parameters.
+        """
+        parent = manager.parent
+        if parent:
+            in_str = f" in {parent.__class__.__name__} {parent.name!r}"
+        else:
+            in_str = ""
+        resource_uris = [r.uri for r in resources]
+        msg = (
+            f"Found more than one {manager.resource_class.__name__} using "
+            f"filter arguments {filter_args!r}{in_str}, with "
+            f"URIs: {resource_uris!r}")
+        super().__init__(msg)
+        self._filter_args = filter_args
+        self._manager = manager
+        self._resources = resources
+
+    @property
+    def filter_args(self):
+        """
+        :term:`Mapping`: The filter arguments that were used to find the
+        resource that was to be found.
+        """
+        return self._filter_args
+
+    @property
+    def manager(self):
+        """
+        :class:`~zhmcclient.BaseManager`: The manager of the resource, in
+        whose scope the resource was attempted to be found.
+        """
+        return self._manager
+
+    @property
+    def resources(self):
+        """
+        :term:`iterable` of :class:`~zhmcclient.BaseResource`: The resources
+        that did match the filter.
+        """
+        return self._resources
     pass
 
 
