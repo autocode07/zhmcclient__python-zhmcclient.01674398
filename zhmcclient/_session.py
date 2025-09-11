@@ -335,8 +335,7 @@ class Session(object):
             raise HTTPError(result.json(object_pairs_hook=OrderedDict))
 
     @_log_call
-    def post(self, uri, body=None, logon_required=True,
-             wait_for_completion=True):
+    def post(self, uri, body=None, logon_required=True, wait_for_completion=True):
         """
         Perform the HTTP POST method against the resource identified by a URI,
         using a provided request body.
@@ -427,56 +426,62 @@ class Session(object):
         """
         if logon_required:
             self.logon()
+    
         url = self.base_url + uri
         self._log_http_method('POST', uri)
+    
+        # Prepare request body
+        request_data = json.dumps(body) if body is not None else None
+    
         stats = self.time_stats_keeper.get_stats('post ' + uri)
         stats.begin()
         req = self._session or requests
         try:
-            if body is None:
-                result = req.post(url, headers=self.headers,
-                                  verify=False)
-            else:
-                data = json.dumps(body)
-                result = req.post(url, data=data, headers=self.headers,
-                                  verify=False)
+            result = req.post(url, headers=self.headers, data=request_data, verify=False)
             self._log_hmc_request_id(result)
         except requests.exceptions.RequestException as exc:
             raise ConnectionError(str(exc))
         finally:
             stats.end()
 
-        if result.status_code in (200, 201):
-            return result.json(object_pairs_hook=OrderedDict)
-        elif result.status_code == 204:
-            # No content
-            return None
-        elif result.status_code == 202:
-            job_uri = result.json()['job-uri']
-            job_url = self.base_url + job_uri
-            if not wait_for_completion:
-                return result.json(object_pairs_hook=OrderedDict)
-            while 1:
-                self._log_http_method('GET', job_uri)
-                stats = self.time_stats_keeper.get_stats('get ' + job_uri)
-                stats.begin()
-                try:
-                    result = req.get(job_url, headers=self.headers,
-                                     verify=False)
-                    self._log_hmc_request_id(result)
-                except requests.exceptions.RequestException as exc:
-                    raise ConnectionError(str(exc))
-                finally:
-                    stats.end()
-                if result.status_code in (200, 204):
-                    if result.json()['status'] == 'complete':
-                        self.delete_completed_job_status(job_uri)
-                        return result.json(object_pairs_hook=OrderedDict)
-                    else:
-                        # TODO: Add support for timeout
-                        time.sleep(1)  # Avoid hot spin loop
+        if result.status_code in (200, 201, 202):
+            # Parse response body if present
+            response_body = None
+            if result.content:
+                response_body = result.json(object_pairs_hook=OrderedDict)
+        
+            # Check if this is an asynchronous operation
+            if response_body and 'job-uri' in response_body:
+                if wait_for_completion:
+                    # Wait for job completion
+                    job_uri = response_body['job-uri']
+                    while True:
+                        job_status = self.query_job_status(job_uri)
+                        if job_status['status'] == 'complete':
+                            # Job completed, clean up and return results
+                            self.delete_completed_job_status(job_uri)
+                            if 'job-results' in job_status:
+                                return job_status['job-results']
+                            else:
+                                return None
+                        elif job_status['status'] == 'running':
+                            # Job still running, wait and retry
+                            time.sleep(1)
+                        else:
+                            # Job failed or in unexpected state
+                            self.delete_completed_job_status(job_uri)
+                            raise HTTPError(job_status)
                 else:
-                    raise HTTPError(result.json(object_pairs_hook=OrderedDict))
+                    # Return immediately with job info
+                    return response_body
+            else:
+                # Synchronous operation
+                return response_body
+            
+        elif result.status_code == 204:
+            # No content response
+            return None
+        
         elif result.status_code == 403:
             reason = result.json().get('reason', None)
             if reason == 5:
@@ -488,7 +493,7 @@ class Session(object):
                                     "for POST on resource that does not "
                                     "require authentication: {}".
                                     format(uri))
-                return self.post(uri, body, logon_required)
+                return self.post(uri, body, logon_required, wait_for_completion)
             else:
                 exc = HTTPError(result.json(object_pairs_hook=OrderedDict))
                 raise AuthError("HTTP authentication failed: {}".
