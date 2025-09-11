@@ -118,7 +118,7 @@ class AdapterManager(BaseManager):
           :exc:`~zhmcclient.ConnectionError`
         """
         cpc_uri = self.cpc.get_property('object-uri')
-        adapters_res = self.session.get(cpc_uri + '/adapters')
+        adapters_res = self.session.get('/adapters' + cpc_uri)
         adapter_list = []
         if adapters_res:
             adapter_items = adapters_res['adapters']
