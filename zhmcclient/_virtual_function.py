@@ -84,11 +84,7 @@ class VirtualFunctionManager(BaseManager):
         vfs_res = self.partition.get_property('virtual-function-uris')
         vf_list = []
         if vfs_res:
-            for vf_uri in vfs_res:
-                vf = VirtualFunction(self, vf_uri, {'element-uri': vf_uri})
-                if full_properties:
-                    vf.pull_full_properties()
-                vf_list.append(vf)
+            pass
         return vf_list
 
     def create(self, properties):
