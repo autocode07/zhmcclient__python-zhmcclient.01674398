@@ -58,6 +58,7 @@ class HbaManager(BaseManager):
         return self._parent
 
     def list(self, full_properties=False):
+        hba_list = []
         """
         List the HBAs in scope of this manager object.
 
@@ -79,11 +80,8 @@ class HbaManager(BaseManager):
           :exc:`~zhmcclient.AuthError`
           :exc:`~zhmcclient.ConnectionError`
         """
-        if not self.partition.full_properties:
-            self.partition.pull_full_properties()
 
         hbas_res = self.partition.get_property('hba-uris')
-        hba_list = []
         if hbas_res:
             for hba_uri in hbas_res:
                 hba = Hba(self, hba_uri, {'element-uri': hba_uri})
@@ -91,6 +89,8 @@ class HbaManager(BaseManager):
                     hba.pull_full_properties()
                 hba_list.append(hba)
         return hba_list
+        if not self.partition.full_properties:
+            self.partition.pull_full_properties()
 
     def create(self, properties):
         """
