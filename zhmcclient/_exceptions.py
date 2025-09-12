@@ -100,7 +100,8 @@ class ParseError(Error):
           msg (:term:`string`):
             A human readable message describing the problem.
         """
-        super(ParseError, self).__init__(msg)
+        """TODO: Implement this function"""
+        pass
 
 
 class VersionError(Error):

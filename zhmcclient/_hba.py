@@ -146,7 +146,6 @@ class Hba(BaseResource):
             See initialization of :class:`~zhmcclient.BaseResource` for
             details.
         """
-        assert isinstance(manager, HbaManager)
         super(Hba, self).__init__(manager, uri, properties)
 
     def delete(self):
@@ -160,7 +159,7 @@ class Hba(BaseResource):
           :exc:`~zhmcclient.AuthError`
           :exc:`~zhmcclient.ConnectionError`
         """
-        self.manager.session.delete(self._uri)
+        self.manager.session.delete(self.uri)
 
     def update_properties(self, properties):
         """
@@ -180,4 +179,6 @@ class Hba(BaseResource):
           :exc:`~zhmcclient.AuthError`
           :exc:`~zhmcclient.ConnectionError`
         """
-        self.manager.session.post(self._uri, body=properties)
+        self.manager.session.post(self.uri, body=properties)
+        # Update the local properties with the new values
+        self.properties.update(properties)
