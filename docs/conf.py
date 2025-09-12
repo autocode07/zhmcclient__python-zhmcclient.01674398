@@ -141,11 +141,11 @@ napoleon_google_docstring = True
 # Enable support for NumPy style docstrings. Defaults to True.
 napoleon_numpy_docstring = False
 
-# Include private members (like _membername). False to fall back to Sphinx’s
+# Include private members (like _membername). False to fall back to Sphinx's
 # default behavior. Defaults to False.
 napoleon_include_private_with_doc = False
 
-# Include special members (like __membername__). False to fall back to Sphinx’s
+# Include special members (like __membername__). False to fall back to Sphinx's
 # default behavior. Defaults to True.
 napoleon_include_special_with_doc = True
 
@@ -369,10 +369,10 @@ texinfo_documents = [
 
 # Selects what content will be inserted into a class description.
 # The possible values are:
-#   "class" - Only the class’ docstring is inserted. This is the default.
-#   "both"  - Both the class’ and the __init__ method’s docstring are
+#   "class" - Only the class' docstring is inserted. This is the default.
+#   "both"  - Both the class' and the __init__ method's docstring are
 #             concatenated and inserted.
-#   "init"  - Only the __init__ method’s docstring is inserted.
+#   "init"  - Only the __init__ method's docstring is inserted.
 # In all cases, the __init__ method is still independently rendered as a
 # special method, e.g. when the :special-members: option is set.
 autoclass_content = "both"
@@ -393,7 +393,7 @@ autodoc_default_flags = []
 # Functions imported from C modules cannot be introspected, and therefore the
 # signature for such functions cannot be automatically determined. However, it
 # is an often-used convention to put the signature into the first line of the
-# function’s docstring.
+# function's docstring.
 # If this boolean value is set to True (which is the default), autodoc will
 # look at the first line of the docstring for functions and methods, and if it
 # looks like a signature, use the line as the signature and remove it from the
@@ -475,4 +475,3 @@ extlinks = {
   'nbview': ('http://nbviewer.jupyter.org/github/zhmcclient/python-zhmcclient/blob/master/docs/notebooks/%s', 'View '),
   'nbdown': ('https://github.com/zhmcclient/python-zhmcclient/raw/master/docs/notebooks/%s', '')
 }
-
