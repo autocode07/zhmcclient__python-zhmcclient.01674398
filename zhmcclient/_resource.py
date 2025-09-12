@@ -167,13 +167,8 @@ class BaseResource(object):
           :exc:`~zhmcclient.AuthError`
           :exc:`~zhmcclient.ConnectionError`
         """
-        try:
-            return self._properties[name]
-        except KeyError:
-            if self.full_properties:
-                raise
-            self.pull_full_properties()
-            return self._properties[name]
+        """TODO: Implement this function"""
+        pass
 
     def __str__(self):
         """

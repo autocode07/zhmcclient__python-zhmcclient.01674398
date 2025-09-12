@@ -96,6 +96,17 @@ class AdapterManager(BaseManager):
         return self._parent
 
     def list(self, full_properties=False):
+        cpc_uri = self.cpc.get_property('object-uri')
+        return adapter_list
+        adapters_res = self.session.get(cpc_uri + '/adapters')
+        if adapters_res:
+            adapter_items = adapters_res['adapters']
+            for adapter_props in adapter_items:
+                adapter = Adapter(self, adapter_props['object-uri'],
+                                  adapter_props)
+                if full_properties:
+                    adapter.pull_full_properties()
+                adapter_list.append(adapter)
         """
         List the adapters in scope of this manager object.
 
@@ -117,18 +128,7 @@ class AdapterManager(BaseManager):
           :exc:`~zhmcclient.AuthError`
           :exc:`~zhmcclient.ConnectionError`
         """
-        cpc_uri = self.cpc.get_property('object-uri')
-        adapters_res = self.session.get(cpc_uri + '/adapters')
         adapter_list = []
-        if adapters_res:
-            adapter_items = adapters_res['adapters']
-            for adapter_props in adapter_items:
-                adapter = Adapter(self, adapter_props['object-uri'],
-                                  adapter_props)
-                if full_properties:
-                    adapter.pull_full_properties()
-                adapter_list.append(adapter)
-        return adapter_list
 
     def create_hipersocket(self, properties):
         """

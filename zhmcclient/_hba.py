@@ -146,7 +146,6 @@ class Hba(BaseResource):
             See initialization of :class:`~zhmcclient.BaseResource` for
             details.
         """
-        assert isinstance(manager, HbaManager)
         super(Hba, self).__init__(manager, uri, properties)
 
     def delete(self):
