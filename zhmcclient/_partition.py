@@ -92,12 +92,6 @@ class PartitionManager(BaseManager):
         partition_list = []
         if partitions_res:
             partition_items = partitions_res['partitions']
-            for partition_props in partition_items:
-                partition = Partition(self, partition_props['object-uri'],
-                                      partition_props)
-                if full_properties:
-                    partition.pull_full_properties()
-                partition_list.append(partition)
         return partition_list
 
     def create(self, properties):
